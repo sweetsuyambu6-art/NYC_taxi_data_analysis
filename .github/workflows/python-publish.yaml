@@ -34,14 +34,14 @@ jobs:
 
       - name: Check Python Syntax
         run: |
-          flake8 app.py tests \
+          flake8 app.py tests.py \
             --exclude .git,__pycache__,.venv,venv \
             --count --select=E9,F63,F7,F82 \
             --show-source --statistics
 
       - name: Code Quality Analysis
         run: |
-          flake8 app.py tests \
+          flake8 app.py tests.py \
             --exclude .git,__pycache__,.venv,venv \
             --count --exit-zero \
             --max-complexity=10 \
@@ -50,31 +50,20 @@ jobs:
 
       - name: Verify Test File
         run: |
-          echo "========== LOCATE TEST FILE =========="
-          if [ -f tests/test_basic.py ]; then
-            TEST_FILE="tests/test_basic.py"
-          elif [ -f test_basic.py ]; then
-            TEST_FILE="test_basic.py"
-          else
-            echo "ERROR: Neither tests/test_basic.py nor test_basic.py exists."
-            ls -la
-            ls -la tests 2>/dev/null || true
-            exit 1
-          fi
-          echo "TEST_FILE=$TEST_FILE" >> "$GITHUB_ENV"
-          ls -la "$TEST_FILE"
+          echo "========== CHECK TEST FILE =========="
+          ls -la tests.py
           echo "========== TEST FILE CONTENT =========="
-          cat "$TEST_FILE"
+          cat tests.py
 
       - name: Run Unit Tests
         env:
           PYTHONPATH: .
         run: |
           echo "========== COLLECT PYTEST TESTS =========="
-          python -m pytest --collect-only -vv "$TEST_FILE"
+          python -m pytest --collect-only -vv tests.py
 
           echo "========== EXECUTE UNIT TESTS =========="
-          python -m pytest -vv -s "$TEST_FILE"
+          python -m pytest -vv -s tests.py
 
   docker-build:
     name: Docker Image Build Test
