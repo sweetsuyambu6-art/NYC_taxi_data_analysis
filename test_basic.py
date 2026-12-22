@@ -1,3 +1,7 @@
+mkdir -p tests
+git rm -f Test_Basic.py 2>/dev/null || true
+
+cat <<'EOF' > tests/test_basic.py
 import math
 import pytest
 
@@ -68,3 +72,4 @@ def test_average_fare_empty_raises():
 )
 def test_no_negative_trip_counts(trip_counts, expected):
     assert validate_trip_counts(trip_counts) is expected
+EOF
