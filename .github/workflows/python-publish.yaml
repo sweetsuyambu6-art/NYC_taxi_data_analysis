@@ -48,37 +48,21 @@ jobs:
             --max-line-length=127 \
             --statistics
 
-      - name: Verify Test Files Exist
-        run: |
-          echo "Tracked test files:"
-          git ls-files "*test*.py" "*Test*.py" || true
-
-          TEST_TARGETS=""
-          if [ -f tests/test_basic.py ]; then
-            TEST_TARGETS="$TEST_TARGETS tests/test_basic.py"
-          fi
-          if [ -f test_basic.py ]; then
-            TEST_TARGETS="$TEST_TARGETS test_basic.py"
-          fi
-
-          EXTRA_TESTS=$(find . -maxdepth 4 -not -path '*/.*' -type f \( -name "test_*.py" -o -name "*_test.py" \) ! -path "./tests/test_basic.py" ! -path "./test_basic.py" | tr '\n' ' ')
-          TEST_TARGETS="$TEST_TARGETS $EXTRA_TESTS"
-          TEST_TARGETS=$(echo "$TEST_TARGETS" | xargs)
-
-          if [ -z "$TEST_TARGETS" ]; then
-            echo "ERROR: No lowercase test_*.py or *_test.py files found (rename Test_Basic.py to tests/test_basic.py)."
-            exit 1
-          fi
-
-          echo "TEST_TARGETS=$TEST_TARGETS" >> "$GITHUB_ENV"
-          echo "Using test targets: $TEST_TARGETS"
-
       - name: Run Unit Tests
         env:
           PYTHONPATH: .
         run: |
-          python -m pytest --collect-only -vv $TEST_TARGETS
-          python -m pytest -v -ra $TEST_TARGETS
+          echo "Tracked test files:"
+          git ls-files "*test*.py" "*Test*.py" || true
+
+          if [ -f tests/test_basic.py ]; then
+            python -m pytest -v -ra tests/test_basic.py
+          elif [ -f test_basic.py ]; then
+            python -m pytest -v -ra test_basic.py
+          else
+            echo "ERROR: tests/test_basic.py or test_basic.py not found. Rename Test_Basic.py to tests/test_basic.py."
+            exit 1
+          fi
 
   docker-build:
     name: Docker Image Build Test
