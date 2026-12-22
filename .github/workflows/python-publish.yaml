@@ -44,22 +44,22 @@ jobs:
             --max-line-length=127 \
             --statistics
 
-      - name: Debug Pytest Discovery
+      - name: Debug Test Discovery
         run: |
-          echo "========== CURRENT DIRECTORY =========="
+          echo "========== WORKING DIRECTORY =========="
           pwd
 
-          echo "========== ROOT FILES =========="
+          echo "========== REPOSITORY FILES =========="
           ls -la
 
-          echo "========== TEST FILE LOCATION =========="
-          find . -type f -iname "*test*.py"
+          echo "========== ALL PYTHON TEST FILES =========="
+          find . -type f \( -name "test_*.py" -o -name "*_test.py" \)
 
           echo "========== TEST FILE CONTENT =========="
           if [ -f test_basic.py ]; then
             cat test_basic.py
           else
-            echo "test_basic.py NOT FOUND"
+            echo "ERROR: test_basic.py NOT FOUND IN ROOT"
           fi
 
           echo "========== PYTEST VERSION =========="
@@ -67,11 +67,15 @@ jobs:
 
       - name: Run Unit Tests
         run: |
-          echo "========== COLLECT PYTEST TESTS =========="
-          python -m pytest --collect-only -vv test_basic.py
+          echo "========== PYTEST COLLECTION =========="
+          python -m pytest --collect-only -vv .
 
-          echo "========== EXECUTE UNIT TESTS =========="
-          python -m pytest -vv -s test_basic.py
+          echo "========== EXECUTING TESTS =========="
+          python -m pytest -vv -ra .
+
+      - name: Verify Test Results
+        run: |
+          echo "Unit testing completed successfully."
 
   docker-build:
     name: Docker Image Build Test
