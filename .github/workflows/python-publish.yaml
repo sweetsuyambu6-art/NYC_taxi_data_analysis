@@ -24,23 +24,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      
+
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-
-          echo "Searching for requirements.txt..."
-          find . -name "requirements.txt" -not -path "*/.venv/*"
-
-          if [ -f "project/dashboard/requirements.txt" ]; then
-            pip install -r project/dashboard/requirements.txt
-          elif [ -f "requirements.txt" ]; then
-            pip install -r requirements.txt
-          else
-            echo "ERROR: requirements.txt not found!"
-            exit 1
-          fi
-
+          pip install -r project/dashboard/requirements.txt
           pip install pytest flake8
 
       - name: Check Python Syntax
