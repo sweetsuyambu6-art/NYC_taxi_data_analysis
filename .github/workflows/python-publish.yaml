@@ -57,7 +57,7 @@ jobs:
           python -m pytest --collect-only -vv test_basic.py
 
           echo "========== EXECUTE UNIT TESTS =========="
-          python -m pytest -vv -s test_basic.py
+          python -m pytest -vv -s Test_Basic.py
 
   docker-build:
     name: Docker Image Build Test
