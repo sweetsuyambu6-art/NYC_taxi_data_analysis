@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-validation:
     name: Python Validation and Unit Testing
@@ -50,20 +54,19 @@ jobs:
 
       - name: Verify Test File
         run: |
-          echo "========== CHECK TEST FILE =========="
+          if [ ! -f tests.py ]; then
+            echo "ERROR: tests.py not found in repository root."
+            ls -la
+            exit 1
+          fi
           ls -la tests.py
-          echo "========== TEST FILE CONTENT =========="
-          cat tests.py
 
       - name: Run Unit Tests
         env:
           PYTHONPATH: .
         run: |
-          echo "========== COLLECT PYTEST TESTS =========="
           python -m pytest --collect-only -vv tests.py
-
-          echo "========== EXECUTE UNIT TESTS =========="
-          python -m pytest -vv -s tests.py
+          python -m pytest -vv -ra tests.py
 
   docker-build:
     name: Docker Image Build Test
