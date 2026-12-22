@@ -45,6 +45,15 @@ jobs:
             --max-line-length=127 \
             --statistics
 
+      - name: Check Test Files
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Root files:"
+          ls -la
+          echo "Python test files:"
+          find . -type f -name "test*.py"
+
       - name: Run Unit Tests
         run: |
           python -m pytest -v
