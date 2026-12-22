@@ -1,7 +1,3 @@
-mkdir -p tests
-git rm -f Test_Basic.py 2>/dev/null || true
-
-cat <<'EOF' > tests/test_basic.py
 import math
 import pytest
 
@@ -27,11 +23,8 @@ def test_project_name():
 
 def test_taxi_types():
     taxi_types = ["Green", "Yellow", "FHVHV"]
-
     assert len(taxi_types) == 3
-    assert "Green" in taxi_types
-    assert "Yellow" in taxi_types
-    assert "FHVHV" in taxi_types
+    assert set(taxi_types) == {"Green", "Yellow", "FHVHV"}
 
 
 @pytest.mark.parametrize(
@@ -47,14 +40,8 @@ def test_revenue_calculation(fares, expected):
     assert math.isclose(calculate_total_revenue(fares), expected)
 
 
-def test_trip_count():
-    trip_counts = [1000, 2000, 3000]
-    assert sum(trip_counts) == 6000
-
-
 def test_average_fare():
-    fares = [100, 200, 300]
-    assert calculate_average_fare(fares) == 200
+    assert calculate_average_fare([100, 200, 300]) == 200
 
 
 def test_average_fare_empty_raises():
@@ -72,4 +59,3 @@ def test_average_fare_empty_raises():
 )
 def test_no_negative_trip_counts(trip_counts, expected):
     assert validate_trip_counts(trip_counts) is expected
-EOF
