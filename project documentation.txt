@@ -1,0 +1,239 @@
+# NYC Taxi Data Analytics & Business Intelligence Dashboard
+
+## 1. Project Overview
+
+The NYC Taxi Data Analytics project is an end-to-end data analytics solution designed to analyse New York City taxi trip data using PySpark, Python, Pandas, and Streamlit.
+
+The project processes large-scale taxi datasets, performs data cleaning and transformation, identifies travel patterns, analyses revenue performance, and presents business insights through an interactive dashboard.
+
+The primary objective is to understand taxi demand, revenue distribution, pickup and drop-off patterns, and potential business performance opportunities.
+
+## 2. Project Objectives
+
+- Analyse large-scale NYC taxi trip datasets.
+- Build data processing and ETL pipelines using PySpark.
+- Compare Green, Yellow, and High-Volume For-Hire Vehicle (FHVHV) services.
+- Identify high-demand and low-demand pickup locations.
+- Analyse revenue and passenger tipping patterns.
+- Identify long-distance trips with relatively low fares.
+- Estimate operating costs and potential profitability using explicit assumptions.
+- Develop interactive visualisations and geographic revenue maps.
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Programming and data analysis |
+| PySpark | Large-scale data processing |
+| Pandas | Summary data analysis |
+| NumPy | Numerical operations |
+| Streamlit | Interactive dashboard |
+| Plotly | Interactive charts |
+| GeoPandas | Geographic data processing |
+| Folium | Interactive geographic maps |
+| PyArrow | Parquet file processing |
+| Git & GitHub | Version control and project hosting |
+
+## 4. Dataset Information
+
+The project uses three categories of NYC taxi datasets:
+
+1. Green Taxi
+2. Yellow Taxi
+3. High-Volume For-Hire Vehicle (FHVHV)
+
+### Processed dataset counts
+
+| Taxi Type | Records |
+|---|---:|
+| Green Taxi | 49,544 |
+| Yellow Taxi | 4,366,094 |
+| FHVHV | 22,711,570 |
+| **Total** | **27,127,208** |
+
+The datasets contain trip information such as pickup and drop-off timestamps, location IDs, trip distance, fare amounts, passenger counts, and other available transaction fields.
+
+FHVHV uses different fare fields from Green and Yellow Taxi datasets. Therefore, revenue comparisons must account for these differences.
+
+## 5. Data Engineering and ETL Pipeline
+
+PySpark is used to process the large datasets efficiently.
+
+The main ETL stages include:
+
+### Data Extraction
+- Load Green Taxi, Yellow Taxi, and FHVHV datasets.
+- Read source data from Parquet files.
+
+### Data Cleaning
+- Examine missing values.
+- Identify duplicate records.
+- Investigate invalid trip distances.
+- Handle missing passenger counts and other selected fields.
+- Standardise column names and data types.
+
+### Data Transformation
+- Standardise the three taxi datasets into a common structure.
+- Create a unified dataset using `unionByName()`.
+- Extract pickup dates, months, and hours.
+- Calculate revenue and trip-level metrics.
+- Group data by taxi type and pickup location.
+
+### Data Storage
+- Save processed datasets in Parquet format.
+- Create smaller analytical summary datasets for Streamlit.
+- Separate data processing from dashboard visualisation.
+
+## 6. Dashboard Features
+
+### 6.1 Taxi Trip Overview
+- Total trip count.
+- Green, Yellow, and FHVHV trip comparison.
+- Taxi type distribution.
+- Interactive bar and pie charts.
+
+### 6.2 Time-Based Analysis
+- Daily trip trends.
+- Monthly trip trends.
+- Morning, afternoon, evening, and night trip distribution.
+
+### 6.3 Payment Analysis
+- Payment method distribution.
+- Comparison of payment categories.
+
+### 6.4 Pickup and Drop-off Analysis
+- Top 10 pickup locations.
+- Top 10 drop-off locations.
+- Taxi-type filtering.
+- Pickup versus drop-off comparisons.
+
+### 6.5 Location Revenue Analysis
+- Revenue by pickup location.
+- Top revenue-generating locations.
+- Green and Yellow taxi revenue comparison.
+- Average revenue per trip.
+- Trip count by location.
+
+### 6.6 Geographic Revenue Analysis
+- NYC taxi zone boundaries using GeoJSON.
+- 263 geographic taxi zones.
+- Zone names and borough information.
+- Revenue mapped to geographic locations.
+- Interactive map using Folium.
+- Revenue-based geographic colour representation.
+
+## 7. Business Performance Analysis
+
+The project also explores business-oriented analytical questions.
+
+### 7.1 Long-Distance, Low-Fare Trips
+
+Identify trips where:
+- Trip distance is at least 5 miles.
+- Fare per mile is below $2.
+
+Calculate:
+- Fare per mile.
+- Number of low-fare trips.
+- Average trip distance.
+- Average fare.
+- Pickup locations associated with low fare efficiency.
+
+These thresholds are exploratory and can be adjusted during analysis.
+
+### 7.2 Revenue Versus Operating Cost
+
+Planned analysis to estimate:
+- Trip revenue.
+- Fuel expenses.
+- Maintenance expenses.
+- Other assumed operating expenses.
+- Estimated operating profit or loss.
+
+Operating costs are not fully available in the taxi datasets. Any profitability estimates must therefore be clearly labelled as estimates based on documented assumptions.
+
+### 7.3 Low-Demand Locations and Hours
+
+Planned analysis to identify:
+- Locations with fewer taxi trips.
+- Hours with low passenger demand.
+- Demand patterns by taxi type.
+- Locations and periods with potential business opportunities.
+
+### 7.4 Passenger Tip Analysis
+
+Planned analysis to identify:
+- Total tips by pickup location.
+- Average tip per trip.
+- Highest tip-generating locations.
+- Tip distribution by taxi type and time period.
+
+## 8. Data Processing Architecture
+
+The project follows a batch-processing and dashboard architecture:
+
+**Source Taxi Datasets → PySpark ETL → Cleaned Parquet Data → Analytical Summary Datasets → Pandas → Streamlit Dashboard → Interactive Charts and Maps**
+
+This architecture avoids loading the full 27-million-plus records directly into Streamlit.
+
+## 9. Project Folder Structure
+
+```text
+pyspark_project/
+│
+├── green_taxi/
+├── yellow_taxi/
+├── High-Volume For-Hire Vehicle/
+│
+└── project/
+    └── dashboard/
+        ├── app.py
+        ├── requirements.txt
+        ├── pages/
+        │   └── 1_Location_Analysis.py
+        │
+        ├── taxi_summary/
+        ├── daily_summary/
+        ├── monthly_summary/
+        ├── payment_summary/
+        ├── pickup_summary/
+        ├── dropoff_summary/
+        ├── time_summary/
+        ├── location_revenue/
+        ├── location_performance/
+        ├── low_fare_analysis/
+        └── geo_revenue_map.geojson
+```
+
+## 10. Key Analytical Findings and Metrics
+
+The current processing work establishes:
+
+- 27,127,208 total records across the three taxi categories.
+- 263 NYC taxi geographic zones successfully loaded.
+- Geographic revenue successfully joined to taxi zone boundaries.
+- Combined Green and Yellow recorded revenue of approximately $140.52 million.
+- Pickup and drop-off summaries created by taxi type.
+- Revenue performance summaries created by pickup location.
+
+The revenue figure represents recorded `total_amount` for Green and Yellow taxi trips, not net business profit.
+
+## 11. Future Improvements
+
+- Complete the geographic revenue dashboard with taxi-type filters.
+- Add tip analysis by pickup location.
+- Complete long-distance, low-fare trip analysis.
+- Develop estimated operating-cost and profitability analysis.
+- Add low-demand location and hourly demand analysis.
+- Add date-range filters.
+- Improve dashboard design and performance.
+- Upload the project to GitHub.
+- Deploy the dashboard using Streamlit Community Cloud.
+
+## 12. Conclusion
+
+This project demonstrates practical data analytics and data engineering skills through the processing of large-scale NYC taxi datasets.
+
+By combining PySpark-based ETL pipelines, Pandas analysis, interactive Streamlit dashboards, and geographic visualisation, the project aims to convert raw transportation data into meaningful business insights.
+
+It provides practical experience in data cleaning, transformation, aggregation, exploratory data

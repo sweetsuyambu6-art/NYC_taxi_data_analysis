@@ -1,0 +1,11 @@
+# NYC Taxi Analytics Dashboard
+# Install with: python -m pip install -r requirements.txt
+
+streamlit>=1.40
+pandas>=2.2
+numpy>=1.26
+pyarrow>=17.0
+plotly>=5.24
+geopandas>=1.0
+folium>=0.18
+streamlit-folium>=0.24
