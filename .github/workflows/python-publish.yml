@@ -1,5 +1,5 @@
 
-name: CI/CD - Build and Test NYC taxi App
+name: CI/CD - Build and Test NYC Taxi App
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 jobs:
 
   build-and-test:
-    name: Python Validation
+    name: Python Validation and Unit Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -28,13 +28,18 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install flake8
+          pip install -r project/dashboard/requirements.txt
+          pip install pytest flake8
 
-      - name: Lint and check syntax with flake8
+      - name: Lint Python files
         run: |
-          flake8 project_6.py --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 project_6.py --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+          flake8 project/dashboard/app.py \
+            --count --select=E9,F63,F7,F82 \
+            --show-source --statistics
+
+      - name: Run unit tests
+        run: |
+          python -m pytest -v
 
   docker-build:
     name: Docker Build Test
@@ -46,7 +51,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Docker Image
-        run: docker build . --file Dockerfile --tag banking-marketing-app:test
+        run: |
+          docker build \
+            -f project/dashboard/Dockerfile \
+            -t nyc-taxi-dashboard:test \
+            project/dashboard
 
   build-and-publish:
     name: Publish Docker Image
@@ -71,12 +80,12 @@ jobs:
         id: build-and-publish
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: ./Dockerfile
+          context: ./project/dashboard
+          file: ./project/dashboard/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/banking-marketing-app:${{ github.sha }}
-            ${{ secrets.DOCKER_USERNAME }}/banking-marketing-app:latest
+            ${{ secrets.DOCKER_USERNAME }}/nyc-taxi-dashboard:${{ github.sha }}
+            ${{ secrets.DOCKER_USERNAME }}/nyc-taxi-dashboard:latest
 
       - name: Image digest
         run: echo "${{ steps.build-and-publish.outputs.digest }}"
