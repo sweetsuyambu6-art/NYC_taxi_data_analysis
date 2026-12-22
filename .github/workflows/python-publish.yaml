@@ -33,13 +33,13 @@ jobs:
 
       - name: Check Python Syntax
         run: |
-          flake8 dashboard/app.py \
+          flake8 app.py \
             --count --select=E9,F63,F7,F82 \
             --show-source --statistics
 
       - name: Code Quality Analysis
         run: |
-          flake8 dashboard/app.py \
+          flake8 app.py \
             --count --exit-zero \
             --max-complexity=10 \
             --max-line-length=127 \
@@ -61,9 +61,9 @@ jobs:
       - name: Build Docker Image
         run: |
           docker build \
-            -f dashboard/Dockerfile \
+            -f Dockerfile \
             -t nyc-taxi-dashboard:test \
-            dashboard
+            .
 
   docker-publish:
     name: Publish Image to Docker Hub
@@ -88,8 +88,8 @@ jobs:
         id: docker-publish
         uses: docker/build-push-action@v6
         with:
-          context: ./dashboard
-          file: ./dashboard/Dockerfile
+          context: .
+          file: ./Dockerfile
           push: true
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/nyc-taxi-dashboard:${{ github.sha }}
