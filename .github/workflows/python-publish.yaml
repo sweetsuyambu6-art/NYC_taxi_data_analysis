@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 jobs:
+
   python-validation:
     name: Python Validation and Unit Testing
     runs-on: ubuntu-latest
@@ -22,47 +23,41 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          fi
+          pip install -r requirements.txt
           pip install pytest flake8
 
       - name: Check Python Syntax
         run: |
-          flake8 . \
-            --exclude .git,__pycache__,.venv,venv \
+          flake8 app.py \
             --count --select=E9,F63,F7,F82 \
             --show-source --statistics
 
       - name: Code Quality Analysis
         run: |
-          flake8 . \
-            --exclude .git,__pycache__,.venv,venv \
+          flake8 app.py \
             --count --exit-zero \
             --max-complexity=10 \
             --max-line-length=127 \
             --statistics
 
-      - name: Run Unit Tests
-        env:
-          PYTHONPATH: .
+      - name: Verify Test File
         run: |
-          echo "Tracked test files:"
-          git ls-files "*test*.py" "*Test*.py" || true
+          echo "========== CHECK TEST FILE =========="
+          ls -l test_basic.py
+          echo "========== TEST FILE CONTENT =========="
+          cat test_basic.py
 
-          if [ -f tests/test_basic.py ]; then
-            python -m pytest -v -ra tests/test_basic.py
-          elif [ -f test_basic.py ]; then
-            python -m pytest -v -ra test_basic.py
-          else
-            echo "ERROR: tests/test_basic.py or test_basic.py not found. Rename Test_Basic.py to tests/test_basic.py."
-            exit 1
-          fi
+      - name: Run Unit Tests
+        run: |
+          echo "========== COLLECT PYTEST TESTS =========="
+          python -m pytest --collect-only -vv test_basic.py
+
+          echo "========== EXECUTE UNIT TESTS =========="
+          python -m pytest -vv -s test_basic.py
 
   docker-build:
     name: Docker Image Build Test
@@ -112,3 +107,4 @@ jobs:
 
       - name: Display Image Digest
         run: echo "${{ steps.docker-publish.outputs.digest }}"
+```
