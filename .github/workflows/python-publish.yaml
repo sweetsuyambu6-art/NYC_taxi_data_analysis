@@ -11,6 +11,7 @@ permissions:
   contents: read
 
 jobs:
+
   python-validation:
     name: Python Validation and Unit Testing
     runs-on: ubuntu-latest
@@ -46,28 +47,31 @@ jobs:
 
       - name: Debug Pytest Discovery
         run: |
-          echo "CURRENT DIRECTORY"
+          echo "========== CURRENT DIRECTORY =========="
           pwd
 
-          echo "ROOT FILES"
+          echo "========== ROOT FILES =========="
           ls -la
 
-          echo "TEST FILE LOCATION"
+          echo "========== TEST FILE LOCATION =========="
           find . -type f -iname "*test*.py"
 
-          echo "TEST FILE CONTENT"
+          echo "========== TEST FILE CONTENT =========="
           if [ -f test_basic.py ]; then
             cat test_basic.py
           else
             echo "test_basic.py NOT FOUND"
           fi
 
-          echo "PYTEST VERSION"
+          echo "========== PYTEST VERSION =========="
           python -m pytest --version
 
       - name: Run Unit Tests
         run: |
+          echo "========== COLLECT PYTEST TESTS =========="
           python -m pytest --collect-only -vv test_basic.py
+
+          echo "========== EXECUTE UNIT TESTS =========="
           python -m pytest -vv -s test_basic.py
 
   docker-build:
@@ -92,26 +96,4 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Build and Push Docker Image
-        id: docker-publish
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ${{ secrets.DOCKER_USERNAME }}/nyc-taxi-dashboard:${{ github.sha }}
-            ${{
+   
